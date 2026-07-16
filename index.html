@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StatViz — Uji Statistik Visual Interaktif</title>
+  <meta name="description" content="Kalkulator statistik visual dengan animasi step-by-step: Uji Normalitas, T-Test, Wilcoxon" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">∑</div>
+      <div class="logo-text">
+        <span class="logo-main">StatViz</span>
+        <span class="logo-sub">Uji Statistik Visual</span>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <button onclick="showGuide()" class="btn-guide">❓ Cara Pakai</button>
+      <span class="badge-alpha">Interactive</span>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-tag">📊 Statistik Inferensial — Data Penelitian</div>
+    <h1 class="hero-title">Uji Statistik<br /><span class="gradient-text">Step-by-Step Visual</span></h1>
+    <p class="hero-desc">Data penelitian dari Excel sudah otomatis termuat. Pilih variabel, lalu saksikan proses Uji Normalitas, T-Test, dan Wilcoxon secara animatif & interaktif.</p>
+    <div class="flow-chips">
+      <div class="chip chip-active">1 Pilih Data</div>
+      <div class="chip-arrow">→</div>
+      <div class="chip">2 Uji Normalitas</div>
+      <div class="chip-arrow">→</div>
+      <div class="chip">3 T-Test / Wilcoxon</div>
+      <div class="chip-arrow">→</div>
+      <div class="chip">4 Visualisasi</div>
+      <div class="chip-arrow">→</div>
+      <div class="chip">5 Kesimpulan</div>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN APP -->
+<main class="app-container">
+
+  <!-- DATASET PANEL -->
+  <section class="card dataset-card" id="input-section">
+    <div class="card-header">
+      <div class="step-badge">01</div>
+      <div>
+        <h2>Data Penelitian <span class="method-tag">Auto-loaded dari Excel</span></h2>
+        <p>Data dari <strong>Data penelitian.xlsx</strong> sudah otomatis termuat — 25 responden</p>
+      </div>
+    </div>
+
+    <!-- Quick Dataset Selector -->
+    <div class="dataset-selector">
+      <h3 class="ds-title">⚡ Pilih Cepat Variabel Penelitian</h3>
+      <div class="ds-grid">
+        <button class="ds-btn ds-btn-active" onclick="selectDataset('pngthn_pre_post')" id="ds-pngthn_pre_post">
+          <div class="ds-icon">📚</div>
+          <div class="ds-name">Pengetahuan</div>
+          <div class="ds-desc">Pretest vs Posttest</div>
+          <div class="ds-n">n=25</div>
+        </button>
+        <button class="ds-btn" onclick="selectDataset('prlk_pre_post')" id="ds-prlk_pre_post">
+          <div class="ds-icon">🏃</div>
+          <div class="ds-name">Perilaku</div>
+          <div class="ds-desc">Pretest vs Posttest</div>
+          <div class="ds-n">n=25</div>
+        </button>
+        <button class="ds-btn" onclick="selectDataset('pre_pngthn_prlk')" id="ds-pre_pngthn_prlk">
+          <div class="ds-icon">⚖️</div>
+          <div class="ds-name">Pretest</div>
+          <div class="ds-desc">Pengetahuan vs Perilaku</div>
+          <div class="ds-n">n=25</div>
+        </button>
+        <button class="ds-btn" onclick="selectDataset('post_pngthn_prlk')" id="ds-post_pngthn_prlk">
+          <div class="ds-icon">📈</div>
+          <div class="ds-name">Posttest</div>
+          <div class="ds-desc">Pengetahuan vs Perilaku</div>
+          <div class="ds-n">n=25</div>
+        </button>
+        <button class="ds-btn" onclick="selectDataset('custom')" id="ds-custom">
+          <div class="ds-icon">✏️</div>
+          <div class="ds-name">Custom</div>
+          <div class="ds-desc">Input manual</div>
+          <div class="ds-n">manual</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Data Table Preview -->
+    <div class="data-preview-section" id="data-preview-section">
+      <div class="data-preview-header">
+        <h3 id="preview-title">📋 Preview Data: Pengetahuan Pretest vs Posttest</h3>
+        <div class="preview-stats" id="preview-stats"></div>
+      </div>
+      <div class="data-table-wrap">
+        <table class="data-table" id="data-preview-table">
+          <thead id="data-table-head"></thead>
+          <tbody id="data-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Custom Input (hidden by default) -->
+    <div id="custom-input-section" style="display:none">
+      <div class="input-grid">
+        <div class="input-group">
+          <label for="data1">Kelompok A</label>
+          <textarea id="data1" placeholder="Contoh: 12.5, 14.2, 11.8, 13.6, 15.1" rows="4"></textarea>
+          <div class="input-meta" id="meta1">Belum ada data</div>
+        </div>
+        <div class="input-group">
+          <label for="data2">Kelompok B</label>
+          <textarea id="data2" placeholder="Contoh: 16.3, 18.7, 15.9, 17.4, 19.2" rows="4"></textarea>
+          <div class="input-meta" id="meta2">Belum ada data</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alpha-row">
+      <label for="alpha-select">Tingkat Signifikansi (α):</label>
+      <select id="alpha-select">
+        <option value="0.05" selected>0.05 (95% confidence)</option>
+        <option value="0.01">0.01 (99% confidence)</option>
+        <option value="0.10">0.10 (90% confidence)</option>
+      </select>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="btn-analyze" onclick="startAnalysis()">
+        <span class="btn-icon">▶</span> Mulai Analisis
+      </button>
+      <button class="btn-secondary" onclick="resetAll()">↺ Reset</button>
+    </div>
+  </section>
+
+  <!-- PROGRESS TRACKER -->
+  <div class="progress-tracker" id="progress-tracker" style="display:none">
+    <div class="progress-step" id="ps-norm">
+      <div class="ps-dot"></div>
+      <div class="ps-label">Normalitas</div>
+    </div>
+    <div class="progress-line" id="pl-1"></div>
+    <div class="progress-step" id="ps-viz">
+      <div class="ps-dot"></div>
+      <div class="ps-label">Visualisasi</div>
+    </div>
+    <div class="progress-line" id="pl-2"></div>
+    <div class="progress-step" id="ps-test">
+      <div class="ps-dot"></div>
+      <div class="ps-label">Uji Utama</div>
+    </div>
+    <div class="progress-line" id="pl-3"></div>
+    <div class="progress-step" id="ps-conc">
+      <div class="ps-dot"></div>
+      <div class="ps-label">Kesimpulan</div>
+    </div>
+  </div>
+
+  <!-- DESCRIPTIVE STATS + CHARTS SECTION -->
+  <section class="card analysis-card" id="desc-section" style="display:none">
+    <div class="card-header">
+      <div class="step-badge step-badge-cyan">02</div>
+      <div>
+        <h2>Statistik Deskriptif & Visualisasi</h2>
+        <p>Gambaran awal distribusi dan perbandingan kedua kelompok</p>
+      </div>
+    </div>
+    <div class="desc-stats-grid" id="desc-stats-grid"></div>
+    <!-- 4-chart grid -->
+    <div class="charts-quad" id="charts-quad">
+      <div class="chart-wrap"><h4>📊 Histogram Kelompok A</h4><canvas id="chart-hist-a" width="320" height="200"></canvas></div>
+      <div class="chart-wrap"><h4>📊 Histogram Kelompok B</h4><canvas id="chart-hist-b" width="320" height="200"></canvas></div>
+      <div class="chart-wrap"><h4>📦 Boxplot Perbandingan</h4><canvas id="chart-boxplot" width="320" height="200"></canvas></div>
+      <div class="chart-wrap"><h4>📈 Tren Data (Line)</h4><canvas id="chart-line" width="320" height="200"></canvas></div>
+    </div>
+    <!-- Bar chart full width -->
+    <div class="chart-wrap chart-full" style="margin-top:1rem">
+      <h4>📊 Bar Chart Perbandingan Nilai per Responden</h4>
+      <canvas id="chart-bar" width="900" height="220"></canvas>
+    </div>
+  </section>
+
+  <!-- NORMALITY TEST SECTION -->
+  <section class="card analysis-card" id="normality-section" style="display:none">
+    <div class="card-header">
+      <div class="step-badge step-badge-purple">03</div>
+      <div>
+        <h2>Uji Normalitas <span class="method-tag">Shapiro-Wilk</span></h2>
+        <p>Menguji apakah distribusi data mengikuti distribusi normal</p>
+      </div>
+    </div>
+
+    <div class="concept-box" id="norm-concept">
+      <div class="concept-icon">💡</div>
+      <div class="concept-text">
+        <strong>Konsep Shapiro-Wilk:</strong> Uji ini membandingkan data terurut dengan nilai yang diharapkan dari distribusi normal. Statistik <em>W</em> mendekati 1 jika data normal. Jika <em>p-value &gt; α</em>, data terdistribusi normal (gagal tolak H₀).
+      </div>
+    </div>
+
+    <div class="steps-container" id="norm-steps-a">
+      <h3 class="steps-title">📋 Langkah Perhitungan — Kelompok A</h3>
+      <div id="norm-steps-content-a" class="steps-list"></div>
+    </div>
+
+    <div class="steps-container" id="norm-steps-b" style="margin-top:1.5rem">
+      <h3 class="steps-title">📋 Langkah Perhitungan — Kelompok B</h3>
+      <div id="norm-steps-content-b" class="steps-list"></div>
+    </div>
+
+    <!-- QQ Plot charts -->
+    <div class="charts-grid">
+      <div class="chart-wrap"><h4>🔵 Q-Q Plot Kelompok A</h4><canvas id="chart-qq-a" width="320" height="220"></canvas></div>
+      <div class="chart-wrap"><h4>🟣 Q-Q Plot Kelompok B</h4><canvas id="chart-qq-b" width="320" height="220"></canvas></div>
+    </div>
+
+    <div class="result-table-wrap" id="norm-result-table" style="display:none">
+      <h3>📊 Tabel Hasil Uji Normalitas</h3>
+      <table class="result-table">
+        <thead>
+          <tr><th>Kelompok</th><th>n</th><th>Mean</th><th>Std Dev</th><th>Min</th><th>Max</th><th>W Statistic</th><th>p-value</th><th>Kesimpulan</th></tr>
+        </thead>
+        <tbody id="norm-table-body"></tbody>
+      </table>
+    </div>
+    <div class="decision-box" id="norm-decision" style="display:none"></div>
+  </section>
+
+  <!-- MAIN TEST SECTION -->
+  <section class="card analysis-card" id="test-section" style="display:none">
+    <div class="card-header" id="test-header">
+      <div class="step-badge step-badge-green">04</div>
+      <div id="test-title-wrap"><h2>Menentukan Uji...</h2></div>
+    </div>
+    <div class="concept-box" id="test-concept"></div>
+    <div class="steps-container">
+      <h3 class="steps-title" id="test-steps-title">📋 Langkah Perhitungan</h3>
+      <div id="test-steps-content" class="steps-list"></div>
+    </div>
+    <div class="charts-grid" id="test-charts-grid"></div>
+    <div class="result-table-wrap" id="test-result-table" style="display:none"></div>
+  </section>
+
+  <!-- EFFECT SIZE SECTION -->
+  <section class="card analysis-card" id="effect-section" style="display:none">
+    <div class="card-header">
+      <div class="step-badge step-badge-amber">05</div>
+      <div>
+        <h2>Effect Size & Kekuatan Uji</h2>
+        <p>Seberapa besar perbedaan yang terjadi secara praktis</p>
+      </div>
+    </div>
+    <div id="effect-content"></div>
+  </section>
+
+  <!-- CONCLUSION SECTION -->
+  <section class="card conclusion-card" id="conclusion-section" style="display:none">
+    <div class="card-header">
+      <div class="step-badge step-badge-gold">06</div>
+      <div>
+        <h2>Kesimpulan Final</h2>
+        <p>Ringkasan seluruh proses analisis statistik</p>
+      </div>
+    </div>
+    <div id="conclusion-content"></div>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>nhi &copy; 2026 — Kalkulasi Statistik Visual Interaktif &nbsp;|&nbsp; <button onclick="showGuide()" style="background:none;border:none;color:var(--blue-l);cursor:pointer;font-size:.82rem;text-decoration:underline">❓ Panduan Cara Pakai</button></p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
